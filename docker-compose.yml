@@ -1,0 +1,32 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      # jeśli backend wspiera listę CORS po przecinku – zostaw tak;
+      # w przeciwnym razie zostaw tylko http://localhost:3000
+      - CORS_ORIGINS=http://localhost:3000,http://frontend:3000
+      - DATABASE_URL=sqlite:///./data/app.db
+    volumes:
+      - backend_data:/app/data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      - NODE_ENV=production
+      # frontend (Next.js) gada do backendu po nazwie serwisu w sieci compose
+      - NEXT_PUBLIC_API_BASE_URL=http://backend:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  backend_data:
